@@ -1,0 +1,29 @@
+# Xcode
+build/
+DerivedData/
+*.xcuserstate
+*.xcscmblueprint
+xcuserdata/
+
+# Swift Package Manager
+.build/
+.swiftpm/
+
+# macOS
+.DS_Store
+*.swp
+*~
+
+# 建議不要納入版控（含簽署與憑證）
+*.mobileprovision
+*.p12
+*.cer
+*.certSigningRequest
+
+# 環境／密鑰（若日後新增）
+.env
+*.secret
+
+# App 打包產物
+*.ipa
+*.dSYM.zip
