@@ -1,5 +1,16 @@
 import Foundation
 
+/// Meta／Messaging／Search Engines 等類別一鍵套用時合併的 App／類別子集（關閉該類別時會自總選取中精準移除）。
+struct CategoryOverlayPayload: Codable, Equatable, Hashable {
+    var meta: Data?
+    var messaging: Data?
+    var searchEngines: Data?
+
+    var isEffectivelyEmpty: Bool {
+        meta == nil && messaging == nil && searchEngines == nil
+    }
+}
+
 struct Blocklist: Codable, Identifiable, Equatable, Hashable {
     
     var id: UUID
@@ -11,6 +22,10 @@ struct Blocklist: Codable, Identifiable, Equatable, Hashable {
     var blockAllWebBrowsing: Bool
     /// `FamilyActivitySelection` 的 PropertyList 編碼資料（需 Family Controls 能力與授權）。
     var appSelectionEncoded: Data?
+    /// 舊版：類別曾合併 App 子集；目前類別僅網域，儲存清單時會寫入 `nil`。保留欄位以相容舊資料解碼。
+    var socialCategoryOverlayEncoded: Data?
+    /// 舊版：見 `socialCategoryOverlayEncoded`。
+    var categoryOverlays: CategoryOverlayPayload?
     /// 選取項目數量摘要（App／類別／系統網域代幣），在儲存選取時更新。
     var appSelectionItemCount: Int
 
@@ -22,6 +37,8 @@ struct Blocklist: Codable, Identifiable, Equatable, Hashable {
         webDomains: [String] = [],
         blockAllWebBrowsing: Bool = false,
         appSelectionEncoded: Data? = nil,
+        socialCategoryOverlayEncoded: Data? = nil,
+        categoryOverlays: CategoryOverlayPayload? = nil,
         appSelectionItemCount: Int = 0
     ) {
         self.id = id
@@ -31,6 +48,8 @@ struct Blocklist: Codable, Identifiable, Equatable, Hashable {
         self.webDomains = webDomains
         self.blockAllWebBrowsing = blockAllWebBrowsing
         self.appSelectionEncoded = appSelectionEncoded
+        self.socialCategoryOverlayEncoded = socialCategoryOverlayEncoded
+        self.categoryOverlays = categoryOverlays
         self.appSelectionItemCount = appSelectionItemCount
     }
 
@@ -38,16 +57,16 @@ struct Blocklist: Codable, Identifiable, Equatable, Hashable {
     var summarySubtitle: String {
         var segments: [String] = []
         if appSelectionItemCount > 0 {
-            segments.append("App／類別 \(appSelectionItemCount) 項")
+            segments.append(String(format: L10n.t("summary_app_items"), appSelectionItemCount))
         }
         if !webDomains.isEmpty {
-            segments.append("網站 \(webDomains.count) 個")
+            segments.append(String(format: L10n.t("summary_sites_count"), webDomains.count))
         }
         if blockAllWebBrowsing {
-            segments.append("封鎖所有瀏覽")
+            segments.append(L10n.t("summary_block_all_web"))
         }
         if segments.isEmpty {
-            return "尚未設定封鎖項目"
+            return L10n.t("summary_not_configured")
         }
         return segments.joined(separator: " · ")
     }

@@ -29,13 +29,13 @@ struct CreateBlocklistView: View {
 
     private var appSummary: String {
         let n = FamilySelectionHelpers.itemCount(familySelection)
-        if n == 0 { return "未選擇" }
-        return "已選 \(n) 項"
+        if n == 0 { return L10n.t("create_none_selected") }
+        return String(format: L10n.t("create_selected_count"), n)
     }
 
     private var webSummary: String {
-        if webDomains.isEmpty { return "未加入" }
-        return "\(webDomains.count) 個網域"
+        if webDomains.isEmpty { return L10n.t("create_sites_none") }
+        return String(format: L10n.t("create_sites_count"), webDomains.count)
     }
 
     var body: some View {
@@ -45,45 +45,45 @@ struct CreateBlocklistView: View {
 
                 ScrollView {
                     VStack(alignment: .leading, spacing: 22) {
-                        sectionHeader("清單名稱")
+                        sectionHeader(L10n.t("create_list_name_section"))
                         GFCard {
                             HStack {
-                                Text("名稱")
+                                Text(l10n: "create_list_name_label")
                                     .font(.headline)
                                 Spacer()
-                                TextField("輸入名稱", text: $name)
+                                TextField(L10n.t("create_list_name_placeholder"), text: $name)
                                     .multilineTextAlignment(.trailing)
                                     .foregroundStyle(GFTheme.mutedGreen)
                             }
                             .padding(18)
                         }
 
-                        sectionHeader("封鎖的 App")
+                        sectionHeader(L10n.t("create_block_apps"))
                         navRow(
-                            title: "加入或移除 App",
+                            title: L10n.t("create_add_remove_apps"),
                             systemImage: "plus.circle",
                             value: appSummary
                         ) {
                             Task { await openAppPicker() }
                         }
 
-                        sectionHeader("封鎖的網站")
+                        sectionHeader(L10n.t("create_block_sites"))
                         navRow(
-                            title: "加入或移除網站",
+                            title: L10n.t("create_add_remove_sites"),
                             systemImage: "plus.circle",
                             value: webSummary
                         ) {
                             showWebEditor = true
                         }
 
-                        sectionHeader("進階")
+                        sectionHeader(L10n.t("create_advanced"))
                         GFCard {
                             VStack(alignment: .leading, spacing: 12) {
                                 HStack(alignment: .top) {
                                     VStack(alignment: .leading, spacing: 6) {
-                                        Text("封鎖此裝置上所有網頁瀏覽")
+                                        Text(l10n: "create_block_all_browsers_title")
                                             .font(.headline)
-                                        Text("啟用後，所有瀏覽器中的上網會被封鎖；其他 App 仍可能使用網路。")
+                                        Text(l10n: "create_block_all_browsers_footer")
                                             .font(.caption)
                                             .foregroundStyle(.secondary)
                                     }
@@ -98,7 +98,7 @@ struct CreateBlocklistView: View {
                         Button {
                             save()
                         } label: {
-                            Text(isEditing ? "儲存變更" : "建立清單")
+                            Text(l10n: isEditing ? "create_save_changes" : "create_new_list")
                                 .font(.headline)
                                 .foregroundStyle(GFTheme.titleText.opacity(0.85))
                                 .frame(maxWidth: .infinity)
@@ -112,11 +112,11 @@ struct CreateBlocklistView: View {
                     .padding()
                 }
             }
-            .navigationTitle(isEditing ? "編輯封鎖清單" : "新增封鎖清單")
+            .navigationTitle(L10n.t(isEditing ? "create_edit_title" : "create_new_title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("取消") { dismiss() }
+                    Button(L10n.t("common_cancel")) { dismiss() }
                         .foregroundStyle(GFTheme.mutedGreen)
                 }
             }
@@ -127,17 +127,17 @@ struct CreateBlocklistView: View {
             .sheet(isPresented: $showAppPicker) {
                 NavigationStack {
                     FamilyActivityPicker(selection: $familySelection)
-                        .navigationTitle("選擇 App 與類別")
+                        .navigationTitle(L10n.t("family_picker_title"))
                         .navigationBarTitleDisplayMode(.inline)
                         .toolbar {
                             ToolbarItem(placement: .confirmationAction) {
-                                Button("完成") { showAppPicker = false }
+                                Button(L10n.t("common_done")) { showAppPicker = false }
                             }
                         }
                 }
             }
-            .alert("無法使用螢幕使用時間", isPresented: $showAuthFailedAlert) {
-                Button("好", role: .cancel) {}
+            .alert(L10n.t("screen_time_unavailable"), isPresented: $showAuthFailedAlert) {
+                Button(L10n.t("common_ok"), role: .cancel) {}
             } message: {
                 Text(authFailedMessage)
             }
@@ -177,6 +177,8 @@ struct CreateBlocklistView: View {
             existing.webDomains = webDomains
             existing.blockAllWebBrowsing = blockAllWeb
             existing.appSelectionEncoded = encoded
+            existing.socialCategoryOverlayEncoded = nil
+            existing.categoryOverlays = nil
             existing.appSelectionItemCount = count
             existing.modifiedAt = Date()
             store.update(existing)
@@ -186,6 +188,8 @@ struct CreateBlocklistView: View {
                 webDomains: webDomains,
                 blockAllWebBrowsing: blockAllWeb,
                 appSelectionEncoded: encoded,
+                socialCategoryOverlayEncoded: nil,
+                categoryOverlays: nil,
                 appSelectionItemCount: count
             )
             store.add(created)

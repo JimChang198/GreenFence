@@ -25,8 +25,48 @@
 		A200000000000000000000016 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = A100000000000000000000016 /* LaunchScreen.storyboard */; };
 		A200000000000000000000017 /* LaunchSplashView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A100000000000000000000017 /* LaunchSplashView.swift */; };
 		A200000000000000000000018 /* FocusShieldService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A100000000000000000000018 /* FocusShieldService.swift */; };
+		A200000000000000000000019 /* SupervisionStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A100000000000000000000019 /* SupervisionStore.swift */; };
+		A200000000000000000000020 /* SupervisionPasswordSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = A100000000000000000000020 /* SupervisionPasswordSheet.swift */; };
+		A200000000000000000000021 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A100000000000000000000021 /* SettingsView.swift */; };
+		A200000000000000000000022 /* RestrictionNotifyShared.swift in Sources */ = {isa = PBXBuildFile; fileRef = A100000000000000000000022 /* RestrictionNotifyShared.swift */; };
+		A200000000000000000000023 /* RestrictionNotifyStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A100000000000000000000023 /* RestrictionNotifyStore.swift */; };
+		A200000000000000000000024 /* RestrictionNotifySender.swift in Sources */ = {isa = PBXBuildFile; fileRef = A100000000000000000000024 /* RestrictionNotifySender.swift */; };
+		A200000000000000000000025 /* ResendAPIKeyKeychain.swift in Sources */ = {isa = PBXBuildFile; fileRef = A100000000000000000000025 /* ResendAPIKeyKeychain.swift */; };
+		A200000000000000000000026 /* BlocklistPresetCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = A100000000000000000000026 /* BlocklistPresetCatalog.swift */; };
+		A200000000000000000000027 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = A100000000000000000000027 /* Localizable.xcstrings */; };
+		A200000000000000000000028 /* L10n.swift in Sources */ = {isa = PBXBuildFile; fileRef = A100000000000000000000028 /* L10n.swift */; };
 		B200000000000000000000001 /* ManagedSettings.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = B100000000000000000000001 /* ManagedSettings.framework */; };
+		C200000000000000000000001 /* ShieldConfigurationExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = C300000000000000000000002 /* ShieldConfigurationExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		C200000000000000000000011 /* ShieldConfigurationExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = D100000000000000000000001 /* ShieldConfigurationExtension.swift */; };
+		C200000000000000000000012 /* RestrictionNotifyShared.swift in Sources */ = {isa = PBXBuildFile; fileRef = A100000000000000000000022 /* RestrictionNotifyShared.swift */; };
+		C200000000000000000000013 /* ManagedSettingsUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = B100000000000000000000002 /* ManagedSettingsUI.framework */; };
+		C200000000000000000000014 /* ManagedSettings.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = B100000000000000000000001 /* ManagedSettings.framework */; };
+		E200000000000000000000001 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = A100000000000000000000027 /* Localizable.xcstrings */; };
 /* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		C800000000000000000000003 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A900000000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = C800000000000000000000002;
+			remoteInfo = ShieldConfigurationExtension;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		A700000000000000000000004 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				C200000000000000000000001 /* ShieldConfigurationExtension.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		3A7FB05E2F7E1528001D0AF7 /* GreenFence.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = GreenFence.entitlements; sourceTree = "<group>"; };
@@ -48,8 +88,23 @@
 		A100000000000000000000016 /* LaunchScreen.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = LaunchScreen.storyboard; sourceTree = "<group>"; };
 		A100000000000000000000017 /* LaunchSplashView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LaunchSplashView.swift; sourceTree = "<group>"; };
 		A100000000000000000000018 /* FocusShieldService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FocusShieldService.swift; sourceTree = "<group>"; };
+		A100000000000000000000019 /* SupervisionStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SupervisionStore.swift; sourceTree = "<group>"; };
+		A100000000000000000000020 /* SupervisionPasswordSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SupervisionPasswordSheet.swift; sourceTree = "<group>"; };
+		A100000000000000000000021 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		A100000000000000000000022 /* RestrictionNotifyShared.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RestrictionNotifyShared.swift; sourceTree = "<group>"; };
+		A100000000000000000000023 /* RestrictionNotifyStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RestrictionNotifyStore.swift; sourceTree = "<group>"; };
+		A100000000000000000000024 /* RestrictionNotifySender.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RestrictionNotifySender.swift; sourceTree = "<group>"; };
+		A100000000000000000000025 /* ResendAPIKeyKeychain.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResendAPIKeyKeychain.swift; sourceTree = "<group>"; };
+		A100000000000000000000026 /* BlocklistPresetCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BlocklistPresetCatalog.swift; sourceTree = "<group>"; };
+		A100000000000000000000027 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
+		A100000000000000000000028 /* L10n.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = L10n.swift; sourceTree = "<group>"; };
 		A300000000000000000000001 /* GreenFence.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = GreenFence.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		B100000000000000000000001 /* ManagedSettings.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = ManagedSettings.framework; path = System/Library/Frameworks/ManagedSettings.framework; sourceTree = SDKROOT; };
+		B100000000000000000000002 /* ManagedSettingsUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = ManagedSettingsUI.framework; path = System/Library/Frameworks/ManagedSettingsUI.framework; sourceTree = SDKROOT; };
+		C300000000000000000000002 /* ShieldConfigurationExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = ShieldConfigurationExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		D100000000000000000000001 /* ShieldConfigurationExtension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShieldConfigurationExtension.swift; sourceTree = "<group>"; };
+		D100000000000000000000002 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		D100000000000000000000003 /* ShieldConfigurationExtension.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = ShieldConfigurationExtension.entitlements; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -61,6 +116,15 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		C700000000000000000000012 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C200000000000000000000013 /* ManagedSettingsUI.framework in Frameworks */,
+				C200000000000000000000014 /* ManagedSettings.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -68,6 +132,7 @@
 			isa = PBXGroup;
 			children = (
 				B100000000000000000000001 /* ManagedSettings.framework */,
+				B100000000000000000000002 /* ManagedSettingsUI.framework */,
 			);
 			name = "Recovered References";
 			sourceTree = "<group>";
@@ -76,6 +141,7 @@
 			isa = PBXGroup;
 			children = (
 				A600000000000000000000002 /* GreenFence */,
+				D600000000000000000000001 /* ShieldConfigurationExtension */,
 				A600000000000000000000003 /* Products */,
 				3AA8B0242F84B4CF001116A7 /* Recovered References */,
 			);
@@ -103,6 +169,16 @@
 				A100000000000000000000016 /* LaunchScreen.storyboard */,
 				A100000000000000000000017 /* LaunchSplashView.swift */,
 				A100000000000000000000018 /* FocusShieldService.swift */,
+				A100000000000000000000019 /* SupervisionStore.swift */,
+				A100000000000000000000020 /* SupervisionPasswordSheet.swift */,
+				A100000000000000000000021 /* SettingsView.swift */,
+				A100000000000000000000022 /* RestrictionNotifyShared.swift */,
+				A100000000000000000000023 /* RestrictionNotifyStore.swift */,
+				A100000000000000000000024 /* RestrictionNotifySender.swift */,
+				A100000000000000000000025 /* ResendAPIKeyKeychain.swift */,
+				A100000000000000000000026 /* BlocklistPresetCatalog.swift */,
+				A100000000000000000000027 /* Localizable.xcstrings */,
+				A100000000000000000000028 /* L10n.swift */,
 			);
 			path = GreenFence;
 			sourceTree = "<group>";
@@ -111,8 +187,19 @@
 			isa = PBXGroup;
 			children = (
 				A300000000000000000000001 /* GreenFence.app */,
+				C300000000000000000000002 /* ShieldConfigurationExtension.appex */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		D600000000000000000000001 /* ShieldConfigurationExtension */ = {
+			isa = PBXGroup;
+			children = (
+				D100000000000000000000001 /* ShieldConfigurationExtension.swift */,
+				D100000000000000000000002 /* Info.plist */,
+				D100000000000000000000003 /* ShieldConfigurationExtension.entitlements */,
+			);
+			path = ShieldConfigurationExtension;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -125,15 +212,34 @@
 				A700000000000000000000001 /* Sources */,
 				A700000000000000000000003 /* Frameworks */,
 				A700000000000000000000002 /* Resources */,
+				A700000000000000000000004 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				C800000000000000000000001 /* PBXTargetDependency */,
 			);
 			name = GreenFence;
 			productName = GreenFence;
 			productReference = A300000000000000000000001 /* GreenFence.app */;
 			productType = "com.apple.product-type.application";
+		};
+		C800000000000000000000002 /* ShieldConfigurationExtension */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = AC000000000000000000000003 /* Build configuration list for PBXNativeTarget "ShieldConfigurationExtension" */;
+			buildPhases = (
+				C700000000000000000000011 /* Sources */,
+				C700000000000000000000012 /* Frameworks */,
+				C700000000000000000000013 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = ShieldConfigurationExtension;
+			productName = ShieldConfigurationExtension;
+			productReference = C300000000000000000000002 /* ShieldConfigurationExtension.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
 
@@ -148,6 +254,9 @@
 					A800000000000000000000001 = {
 						CreatedOnToolsVersion = 15.0;
 					};
+					C800000000000000000000002 = {
+						CreatedOnToolsVersion = 15.0;
+					};
 				};
 			};
 			buildConfigurationList = AC000000000000000000000001 /* Build configuration list for PBXProject "GreenFence" */;
@@ -157,6 +266,7 @@
 			knownRegions = (
 				en,
 				Base,
+				"zh-Hans",
 				"zh-Hant",
 			);
 			mainGroup = A600000000000000000000001;
@@ -165,6 +275,7 @@
 			projectRoot = "";
 			targets = (
 				A800000000000000000000001 /* GreenFence */,
+				C800000000000000000000002 /* ShieldConfigurationExtension */,
 			);
 		};
 /* End PBXProject section */
@@ -176,6 +287,15 @@
 			files = (
 				A200000000000000000000009 /* Assets.xcassets in Resources */,
 				A200000000000000000000016 /* LaunchScreen.storyboard in Resources */,
+				A200000000000000000000027 /* Localizable.xcstrings in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C700000000000000000000013 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E200000000000000000000001 /* Localizable.xcstrings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -202,10 +322,36 @@
 				A200000000000000000000015 /* FocusSessionStore.swift in Sources */,
 				A200000000000000000000017 /* LaunchSplashView.swift in Sources */,
 				A200000000000000000000018 /* FocusShieldService.swift in Sources */,
+				A200000000000000000000019 /* SupervisionStore.swift in Sources */,
+				A200000000000000000000020 /* SupervisionPasswordSheet.swift in Sources */,
+				A200000000000000000000021 /* SettingsView.swift in Sources */,
+				A200000000000000000000022 /* RestrictionNotifyShared.swift in Sources */,
+				A200000000000000000000023 /* RestrictionNotifyStore.swift in Sources */,
+				A200000000000000000000024 /* RestrictionNotifySender.swift in Sources */,
+				A200000000000000000000025 /* ResendAPIKeyKeychain.swift in Sources */,
+				A200000000000000000000026 /* BlocklistPresetCatalog.swift in Sources */,
+				A200000000000000000000028 /* L10n.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C700000000000000000000011 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C200000000000000000000011 /* ShieldConfigurationExtension.swift in Sources */,
+				C200000000000000000000012 /* RestrictionNotifyShared.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		C800000000000000000000001 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = C800000000000000000000002 /* ShieldConfigurationExtension */;
+			targetProxy = C800000000000000000000003 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		AB000000000000000000000001 /* Debug */ = {
@@ -333,6 +479,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = GreenFence/GreenFence.entitlements;
+				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = P7XPJ55A44;
@@ -353,6 +500,7 @@
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.greenfence.appstore;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_PROFILE_SPECIFIER = "";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
@@ -366,6 +514,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = GreenFence/GreenFence.entitlements;
+				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = P7XPJ55A44;
@@ -386,6 +535,65 @@
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.greenfence.appstore;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_PROFILE_SPECIFIER = "";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		AB000000000000000000000005 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = ShieldConfigurationExtension/ShieldConfigurationExtension.entitlements;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = P7XPJ55A44;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = ShieldConfigurationExtension/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.greenfence.appstore.ShieldConfigurationExtension;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		AB000000000000000000000006 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = ShieldConfigurationExtension/ShieldConfigurationExtension.entitlements;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = P7XPJ55A44;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = ShieldConfigurationExtension/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.greenfence.appstore.ShieldConfigurationExtension;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
@@ -410,6 +618,15 @@
 			buildConfigurations = (
 				AB000000000000000000000003 /* Debug */,
 				AB000000000000000000000004 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		AC000000000000000000000003 /* Build configuration list for PBXNativeTarget "ShieldConfigurationExtension" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AB000000000000000000000005 /* Debug */,
+				AB000000000000000000000006 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

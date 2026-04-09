@@ -32,6 +32,28 @@ struct RecurringFocusRule: Codable, Identifiable, Equatable, Hashable {
     var isEnabled: Bool
 }
 
+/// 「排程」分頁近一週清單：一次性排程與重複規則展開後的單次時段。
+struct WeekScheduleEntry: Identifiable, Hashable {
+    let id: String
+    let start: Date
+    let end: Date
+    let name: String
+    let blocklistId: UUID
+    let source: WeekScheduleSource
+}
+
+enum WeekScheduleSource: Hashable {
+    case oneTime
+    case recurring
+
+    var localizationKey: String {
+        switch self {
+        case .oneTime: return "week_source_one_time"
+        case .recurring: return "week_source_recurring"
+        }
+    }
+}
+
 enum FocusSessionFormatting {
     static func remainingCountdown(until end: Date, from now: Date = Date()) -> String {
         let s = max(0, end.timeIntervalSince(now))
@@ -48,13 +70,15 @@ enum FocusSessionFormatting {
     static func durationLabel(minutes: Int) -> String {
         if minutes >= 60, minutes % 60 == 0 {
             let h = minutes / 60
-            return h == 1 ? "1 小時" : "\(h) 小時"
+            return h == 1 ? L10n.t("duration_hours_one") : String(format: L10n.t("duration_hours_n"), h)
         }
         if minutes >= 60 {
             let h = minutes / 60
             let m = minutes % 60
-            return m == 0 ? "\(h) 小時" : "\(h) 小時 \(m) 分"
+            return m == 0
+                ? String(format: L10n.t("duration_hours_n"), h)
+                : String(format: L10n.t("duration_hours_mins"), h, m)
         }
-        return "\(minutes) 分鐘"
+        return String(format: L10n.t("duration_mins"), minutes)
     }
 }

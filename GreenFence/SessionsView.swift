@@ -1,19 +1,22 @@
 import SwiftUI
 
 private enum SessionSegment: String, CaseIterable {
-    case now = "現在"
-    case later = "稍後"
-    case recurring = "重複"
+    case now = "segment_now"
+    case later = "segment_later"
+    case recurring = "segment_recurring"
 }
 
 private enum DurationMode: String, CaseIterable {
-    case length = "時長"
-    case endTime = "結束時間"
+    case length = "duration_mode_length"
+    case endTime = "duration_mode_end"
 }
 
 struct SessionsView: View {
     @EnvironmentObject private var blocklistStore: BlocklistStore
     @EnvironmentObject private var focusStore: FocusSessionStore
+
+    /// 在「現在」手動開始專注成功後呼叫（例如切換到「排程」分頁）。
+    var onManualFocusStarted: () -> Void = {}
 
     @State private var segment: SessionSegment = .now
     @State private var sessionName = ""
@@ -37,17 +40,17 @@ struct SessionsView: View {
     @State private var showValidationAlert = false
     @State private var validationMessage = ""
 
-    private let presets: [(String, Int)] = [
-        ("15 分鐘", 15),
-        ("25 分鐘", 25),
-        ("1 小時", 60),
-        ("2 小時", 120),
-        ("5 小時", 300),
-        ("24 小時", 1440),
+    private let presetDefs: [(key: String, minutes: Int)] = [
+        ("preset_15m", 15),
+        ("preset_25m", 25),
+        ("preset_1h", 60),
+        ("preset_2h", 120),
+        ("preset_5h", 300),
+        ("preset_24h", 1440),
     ]
 
-    private let weekdayPairs: [(label: String, cal: Int)] = [
-        ("一", 2), ("二", 3), ("三", 4), ("四", 5), ("五", 6), ("六", 7), ("日", 1),
+    private let weekdayPairs: [(key: String, cal: Int)] = [
+        ("wd_mon", 2), ("wd_tue", 3), ("wd_wed", 4), ("wd_thu", 5), ("wd_fri", 6), ("wd_sat", 7), ("wd_sun", 1),
     ]
 
     var body: some View {
@@ -57,7 +60,7 @@ struct SessionsView: View {
 
                 ScrollView {
                     VStack(spacing: 20) {
-                        Text("專注時段")
+                        Text(l10n: "sessions_title")
                             .font(.title2.bold())
                             .foregroundStyle(GFTheme.forestGreen)
                             .frame(maxWidth: .infinity)
@@ -108,8 +111,8 @@ struct SessionsView: View {
                     showCustomDuration = false
                 }
             }
-            .alert("無法建立", isPresented: $showValidationAlert) {
-                Button("好", role: .cancel) {}
+            .alert(L10n.t("sessions_cannot_create"), isPresented: $showValidationAlert) {
+                Button(L10n.t("common_ok"), role: .cancel) {}
             } message: {
                 Text(validationMessage)
             }
@@ -127,14 +130,14 @@ struct SessionsView: View {
 
     private func defaultSessionTitle() -> String {
         let f = DateFormatter()
-        f.locale = Locale(identifier: "zh_Hant_TW")
+        f.locale = .current
         f.dateFormat = "EEEE HH:mm"
-        return "專注 \(f.string(from: Date()))"
+        return String(format: L10n.t("session_default_title"), f.string(from: Date()))
     }
 
     private var blocklistDisplayName: String {
-        guard let id = selectedBlocklistId else { return "請選擇" }
-        return blocklistStore.blocklist(id: id)?.name ?? "（已刪除）"
+        guard let id = selectedBlocklistId else { return L10n.t("sessions_choose_blocklist") }
+        return blocklistStore.blocklist(id: id)?.name ?? L10n.t("blocklist_deleted")
     }
 
     private var segmentControl: some View {
@@ -143,7 +146,7 @@ struct SessionsView: View {
                 Button {
                     withAnimation(.easeInOut(duration: 0.2)) { segment = item }
                 } label: {
-                    Text(item.rawValue)
+                    Text(l10n: item.rawValue)
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(segment == item ? Color.white : GFTheme.forestGreen.opacity(0.55))
                         .frame(maxWidth: .infinity)
@@ -165,10 +168,10 @@ struct SessionsView: View {
     private var sessionCard: some View {
         GFCard {
             VStack(spacing: 0) {
-                row(label: "名稱", value: sessionName, valueEditable: true)
+                row(label: L10n.t("sessions_name"), value: sessionName, valueEditable: true)
                 Divider().padding(.leading)
                 rowNavigation(
-                    label: "封鎖清單",
+                    label: L10n.t("sessions_blocklist"),
                     icon: "shield.fill",
                     value: blocklistDisplayName
                 ) {
@@ -176,9 +179,9 @@ struct SessionsView: View {
                 }
                 Divider().padding(.leading)
                 rowNavigationStatic(
-                    label: "裝置",
+                    label: L10n.t("sessions_device"),
                     icon: "iphone",
-                    value: "此裝置"
+                    value: L10n.t("sessions_this_device")
                 )
             }
         }
@@ -191,7 +194,7 @@ struct SessionsView: View {
                 .foregroundStyle(GFTheme.titleText)
             Spacer()
             if valueEditable {
-                TextField("名稱", text: $sessionName)
+                TextField(L10n.t("sessions_name"), text: $sessionName)
                     .multilineTextAlignment(.trailing)
                     .foregroundStyle(GFTheme.mutedGreen)
             } else {
@@ -251,7 +254,7 @@ struct SessionsView: View {
                         Button {
                             withAnimation(.easeInOut(duration: 0.15)) { durationMode = mode }
                         } label: {
-                            Text(mode.rawValue)
+                            Text(l10n: mode.rawValue)
                                 .font(.subheadline.weight(.semibold))
                                 .foregroundStyle(durationMode == mode ? Color.white : GFTheme.forestGreen.opacity(0.55))
                                 .frame(maxWidth: .infinity)
@@ -273,13 +276,13 @@ struct SessionsView: View {
                     customDurationButton
                 } else {
                     DatePicker(
-                        "結束時間",
+                        L10n.t("sessions_end_time"),
                         selection: $endPickDate,
                         in: Date().addingTimeInterval(60)...Date().addingTimeInterval(86400 * 7),
                         displayedComponents: [.date, .hourAndMinute]
                     )
                     .labelsHidden()
-                    .environment(\.locale, Locale(identifier: "zh_Hant_TW"))
+                    .environment(\.locale, .current)
                 }
             }
             .padding(18)
@@ -300,12 +303,12 @@ struct SessionsView: View {
 
     private var presetGrid: some View {
         LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible()), GridItem(.flexible())], spacing: 12) {
-            ForEach(Array(presets.enumerated()), id: \.offset) { index, item in
+            ForEach(Array(presetDefs.enumerated()), id: \.offset) { index, item in
                 let isOn = selectedPresetIndex == index
                 Button {
                     selectedPresetIndex = index
                 } label: {
-                    Text(item.0.uppercased())
+                    Text(l10n: item.key)
                         .font(.caption.weight(.bold))
                         .foregroundStyle(isOn ? Color.white : GFTheme.mutedGreen)
                         .frame(maxWidth: .infinity)
@@ -326,7 +329,11 @@ struct SessionsView: View {
         } label: {
             HStack(spacing: 8) {
                 Image(systemName: "pencil")
-                Text(selectedPresetIndex == nil ? "自訂：\(FocusSessionFormatting.durationLabel(minutes: customMinutes))" : "自訂時間")
+                Text(
+                    selectedPresetIndex == nil
+                        ? String(format: L10n.t("sessions_custom_duration"), FocusSessionFormatting.durationLabel(minutes: customMinutes))
+                        : L10n.t("sessions_custom_time")
+                )
             }
             .font(.subheadline.weight(.semibold))
             .foregroundStyle(GFTheme.forestGreen)
@@ -341,7 +348,7 @@ struct SessionsView: View {
     private var laterScheduleCard: some View {
         GFCard {
             VStack(alignment: .leading, spacing: 12) {
-                Text("開始時間")
+                Text(l10n: "sessions_start_time")
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(GFTheme.titleText)
                 DatePicker(
@@ -351,7 +358,7 @@ struct SessionsView: View {
                     displayedComponents: [.date, .hourAndMinute]
                 )
                 .labelsHidden()
-                .environment(\.locale, Locale(identifier: "zh_Hant_TW"))
+                .environment(\.locale, .current)
             }
             .padding(18)
         }
@@ -361,7 +368,7 @@ struct SessionsView: View {
     private var recurringCard: some View {
         GFCard {
             VStack(alignment: .leading, spacing: 16) {
-                Text("重複日")
+                Text(l10n: "sessions_repeat_days")
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(GFTheme.titleText)
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 40), spacing: 8)], spacing: 8) {
@@ -374,7 +381,7 @@ struct SessionsView: View {
                                 selectedWeekdays.insert(pair.cal)
                             }
                         } label: {
-                            Text(pair.label)
+                            Text(l10n: pair.key)
                                 .font(.subheadline.weight(.bold))
                                 .frame(width: 40, height: 40)
                                 .background(on ? GFTheme.forestGreen : GFTheme.pillBackground)
@@ -384,12 +391,12 @@ struct SessionsView: View {
                         .buttonStyle(.plain)
                     }
                 }
-                Text("開始時間")
+                Text(l10n: "sessions_start_time")
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(GFTheme.titleText)
                 DatePicker("", selection: $recurringTime, displayedComponents: .hourAndMinute)
                     .labelsHidden()
-                    .environment(\.locale, Locale(identifier: "zh_Hant_TW"))
+                    .environment(\.locale, .current)
             }
             .padding(18)
         }
@@ -398,7 +405,7 @@ struct SessionsView: View {
 
     private var scheduledListSection: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("已排定")
+            Text(l10n: "sessions_scheduled")
                 .font(.headline)
                 .foregroundStyle(GFTheme.titleText)
                 .padding(.horizontal)
@@ -428,7 +435,7 @@ struct SessionsView: View {
 
     private func scheduledSubtitle(_ item: ScheduledFocusItem) -> String {
         let f = DateFormatter()
-        f.locale = Locale(identifier: "zh_Hant_TW")
+        f.locale = .current
         f.dateStyle = .medium
         f.timeStyle = .short
         let dur = FocusSessionFormatting.durationLabel(minutes: item.durationMinutes)
@@ -437,7 +444,7 @@ struct SessionsView: View {
 
     private var recurringListSection: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("重複規則")
+            Text(l10n: "sessions_recurring_rules")
                 .font(.headline)
                 .foregroundStyle(GFTheme.titleText)
                 .padding(.horizontal)
@@ -471,12 +478,20 @@ struct SessionsView: View {
     }
 
     private func recurringSubtitle(_ rule: RecurringFocusRule) -> String {
-        let days = rule.weekdays.sorted().map { d -> String in
-            weekdayPairs.first(where: { $0.cal == d })?.label ?? "?"
-        }.joined(separator: "、")
+        let days = rule.weekdays.sorted().map { weekdayLabel(cal: $0) }.joined(separator: L10n.t("weekday_list_sep"))
         let hm = String(format: "%02d:%02d", rule.hour, rule.minute)
         let dur = FocusSessionFormatting.durationLabel(minutes: rule.durationMinutes)
-        return "週\(days) \(hm) · \(dur) · \(focusStore.blocklistName(for: rule.blocklistId, store: blocklistStore))"
+        return String(
+            format: L10n.t("sessions_recurring_line"),
+            days,
+            hm,
+            dur,
+            focusStore.blocklistName(for: rule.blocklistId, store: blocklistStore)
+        )
+    }
+
+    private func weekdayLabel(cal: Int) -> String {
+        weekdayPairs.first(where: { $0.cal == cal }).map { L10n.t($0.key) } ?? "?"
     }
 
     private var primaryButton: some View {
@@ -495,27 +510,27 @@ struct SessionsView: View {
 
     private var primaryButtonTitle: String {
         switch segment {
-        case .now: return "開始專注時段"
-        case .later: return "加入排程"
-        case .recurring: return "儲存重複規則"
+        case .now: return L10n.t("sessions_primary_now")
+        case .later: return L10n.t("sessions_primary_later")
+        case .recurring: return L10n.t("sessions_primary_recurring")
         }
     }
 
     private func primaryAction() {
         guard let bid = selectedBlocklistId else {
-            validationMessage = "請先建立並選擇一組封鎖清單。"
+            validationMessage = L10n.t("sessions_validation_no_list")
             showValidationAlert = true
             return
         }
         guard blocklistStore.blocklist(id: bid) != nil else {
-            validationMessage = "選取的封鎖清單已不存在，請重新選擇。"
+            validationMessage = L10n.t("sessions_validation_list_gone")
             showValidationAlert = true
             return
         }
 
         let name = sessionName.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !name.isEmpty else {
-            validationMessage = "請輸入專注時段名稱。"
+            validationMessage = L10n.t("sessions_validation_no_name")
             showValidationAlert = true
             return
         }
@@ -523,32 +538,33 @@ struct SessionsView: View {
         switch segment {
         case .now:
             guard let mins = resolvedDurationMinutes() else {
-                validationMessage = "無法計算時長，請調整結束時間。"
+                validationMessage = L10n.t("sessions_validation_duration")
                 showValidationAlert = true
                 return
             }
             let ends = Date().addingTimeInterval(TimeInterval(mins * 60))
             focusStore.startNow(name: name, blocklistId: bid, endsAt: ends)
+            onManualFocusStarted()
         case .later:
             guard scheduledStartDate > Date() else {
-                validationMessage = "排程開始時間必須晚於現在。"
+                validationMessage = L10n.t("sessions_validation_schedule_past")
                 showValidationAlert = true
                 return
             }
             guard let mins = resolvedPresetMinutes() else {
-                validationMessage = "請選擇時長。"
+                validationMessage = L10n.t("sessions_validation_pick_duration")
                 showValidationAlert = true
                 return
             }
             focusStore.scheduleLater(name: name, blocklistId: bid, fireAt: scheduledStartDate, durationMinutes: mins)
         case .recurring:
             guard !selectedWeekdays.isEmpty else {
-                validationMessage = "請至少選擇一個重複日。"
+                validationMessage = L10n.t("sessions_validation_weekdays")
                 showValidationAlert = true
                 return
             }
             guard let mins = resolvedPresetMinutes() else {
-                validationMessage = "請選擇時長。"
+                validationMessage = L10n.t("sessions_validation_pick_duration")
                 showValidationAlert = true
                 return
             }
@@ -580,8 +596,8 @@ struct SessionsView: View {
     }
 
     private func resolvedPresetMinutes() -> Int? {
-        if let idx = selectedPresetIndex, presets.indices.contains(idx) {
-            return presets[idx].1
+        if let idx = selectedPresetIndex, presetDefs.indices.contains(idx) {
+            return presetDefs[idx].minutes
         }
         return max(1, customMinutes)
     }
@@ -590,7 +606,7 @@ struct SessionsView: View {
         NavigationStack {
             List {
                 if blocklistStore.blocklists.isEmpty {
-                    Text("尚無封鎖清單，請先到「封鎖清單」分頁建立。")
+                    Text(l10n: "sessions_no_blocklists_hint")
                         .foregroundStyle(.secondary)
                 } else {
                     ForEach(blocklistStore.blocklists) { list in
@@ -610,11 +626,11 @@ struct SessionsView: View {
                     }
                 }
             }
-            .navigationTitle("選擇封鎖清單")
+            .navigationTitle(L10n.t("sessions_pick_blocklist"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("關閉") { showBlocklistPicker = false }
+                    Button(L10n.t("common_close")) { showBlocklistPicker = false }
                 }
             }
         }
@@ -635,20 +651,20 @@ private struct CustomDurationSheet: View {
         NavigationStack {
             Form {
                 Section {
-                    Stepper("小時：\(hours)", value: $hours, in: 0...23)
-                    Stepper("分鐘：\(mins)", value: $mins, in: 0...59, step: 5)
+                    Stepper(String(format: L10n.t("custom_duration_hours"), hours), value: $hours, in: 0...23)
+                    Stepper(String(format: L10n.t("custom_duration_mins"), mins), value: $mins, in: 0...59, step: 5)
                 } footer: {
-                    Text("總計至少 1 分鐘，最多 24 小時。")
+                    Text(l10n: "custom_duration_footer")
                 }
             }
-            .navigationTitle("自訂時長")
+            .navigationTitle(L10n.t("custom_duration_title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("取消") { dismiss() }
+                    Button(L10n.t("common_cancel")) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("完成") {
+                    Button(L10n.t("common_done")) {
                         let total = min(24 * 60, max(1, hours * 60 + mins))
                         minutes = total
                         onDone()

@@ -1,8 +1,19 @@
 import SwiftUI
 
-struct TodayView: View {
+struct ScheduleView: View {
     @EnvironmentObject private var focusStore: FocusSessionStore
     @EnvironmentObject private var blocklistStore: BlocklistStore
+    @EnvironmentObject private var supervision: SupervisionStore
+
+    @State private var showEndPasswordSheet = false
+    @State private var showRevealPasswordSheet = false
+    @State private var showNeedPasswordSetupAlert = false
+    /// 當「隱藏結束按鈕」開啟時，驗證通過後僅在本次進行中時段顯示結束按鈕。
+    @State private var endButtonRevealedForSession = false
+
+    private var weekEntries: [WeekScheduleEntry] {
+        focusStore.weekScheduleEntries()
+    }
 
     var body: some View {
         NavigationStack {
@@ -11,7 +22,7 @@ struct TodayView: View {
 
                 ScrollView {
                     VStack(alignment: .leading, spacing: 20) {
-                        Text("今天")
+                        Text(l10n: "schedule_title")
                             .font(.title.bold())
                             .foregroundStyle(GFTheme.forestGreen)
                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -23,9 +34,7 @@ struct TodayView: View {
                             emptyStateCard
                         }
 
-                        if let next = focusStore.scheduledSessions.first {
-                            upcomingCard(next)
-                        }
+                        weekScheduleSection
                     }
                     .padding(.vertical, 8)
                 }
@@ -34,22 +43,121 @@ struct TodayView: View {
             .onAppear {
                 focusStore.processScheduledTriggers()
             }
+            .onChange(of: focusStore.activeSession?.id) { _, _ in
+                endButtonRevealedForSession = false
+            }
+            .sheet(isPresented: $showEndPasswordSheet) {
+                SupervisionPasswordSheet(title: L10n.t("password_end_focus")) { pw in
+                    guard supervision.verifyPassword(pw) else { return false }
+                    focusStore.endActiveSession()
+                    return true
+                }
+            }
+            .sheet(isPresented: $showRevealPasswordSheet) {
+                SupervisionPasswordSheet(title: L10n.t("password_show_end_button")) { pw in
+                    guard supervision.verifyPassword(pw) else { return false }
+                    endButtonRevealedForSession = true
+                    return true
+                }
+            }
+            .alert(L10n.t("password_required_title"), isPresented: $showNeedPasswordSetupAlert) {
+                Button(L10n.t("common_ok"), role: .cancel) {}
+            } message: {
+                Text(L10n.t("password_required_message"))
+            }
         }
     }
 
     private var emptyStateCard: some View {
         GFCard {
             VStack(alignment: .leading, spacing: 12) {
-                Text("尚無進行中的專注時段")
+                Text(l10n: "schedule_empty_active")
                     .font(.headline)
                     .foregroundStyle(GFTheme.titleText)
-                Text("到「專注時段」分頁開始一段時間，協助你隔絕遊戲與干擾內容。")
+                Text(l10n: "schedule_empty_hint")
                     .font(.subheadline)
                     .foregroundStyle(GFTheme.secondaryLabel)
             }
             .padding(20)
         }
         .padding(.horizontal)
+    }
+
+    private var weekScheduleSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(l10n: "schedule_week_section")
+                .font(.headline)
+                .foregroundStyle(GFTheme.titleText)
+                .padding(.horizontal)
+
+            if weekEntries.isEmpty {
+                GFCard {
+                    Text(l10n: "schedule_week_empty")
+                        .font(.subheadline)
+                        .foregroundStyle(GFTheme.secondaryLabel)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(20)
+                }
+                .padding(.horizontal)
+            } else {
+                ForEach(weekEntries) { entry in
+                    weekScheduleRow(entry)
+                }
+            }
+        }
+    }
+
+    private func weekScheduleRow(_ entry: WeekScheduleEntry) -> some View {
+        GFCard {
+            VStack(alignment: .leading, spacing: 8) {
+                Text(entry.name)
+                    .font(.headline)
+                    .foregroundStyle(GFTheme.titleText)
+
+                Text(weekScheduleTimeRange(entry))
+                    .font(.subheadline)
+                    .foregroundStyle(GFTheme.mutedGreen)
+
+                Text(String(format: L10n.t("schedule_blocklist_prefix"), focusStore.blocklistName(for: entry.blocklistId, store: blocklistStore)))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+
+                HStack(spacing: 8) {
+                    Text(L10n.t(entry.source.localizationKey))
+                        .font(.caption2.weight(.semibold))
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 4)
+                        .background(GFTheme.pillBackground)
+                        .foregroundStyle(GFTheme.mutedGreen)
+                        .clipShape(Capsule())
+                    Text(FocusSessionFormatting.durationLabel(minutes: Int(entry.end.timeIntervalSince(entry.start) / 60)))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(16)
+        }
+        .padding(.horizontal)
+    }
+
+    private func weekScheduleTimeRange(_ entry: WeekScheduleEntry) -> String {
+        let df = DateFormatter()
+        df.locale = .current
+        df.dateStyle = .medium
+        df.timeStyle = .none
+        let weekday = DateFormatter()
+        weekday.locale = .current
+        weekday.dateFormat = "EEE"
+        let tf = DateFormatter()
+        tf.locale = .current
+        tf.dateStyle = .none
+        tf.timeStyle = .short
+        let day = df.string(from: entry.start)
+        let weekdayStr = weekday.string(from: entry.start)
+        let t0 = tf.string(from: entry.start)
+        let t1 = tf.string(from: entry.end)
+        return String(format: L10n.t("week_time_range_format"), day, weekdayStr, t0, t1)
     }
 
     private func activeSessionCard(_ active: ActiveFocusSession) -> some View {
@@ -59,7 +167,7 @@ struct TodayView: View {
                     HStack {
                         Image(systemName: "timer")
                             .foregroundStyle(GFTheme.forestGreen)
-                        Text("進行中")
+                        Text(l10n: "schedule_in_progress")
                             .font(.caption.weight(.semibold))
                             .foregroundStyle(GFTheme.forestGreen)
                         Spacer()
@@ -78,15 +186,7 @@ struct TodayView: View {
                         .monospacedDigit()
                         .foregroundStyle(GFTheme.forestGreen)
 
-                    Button(role: .destructive) {
-                        focusStore.endActiveSession()
-                    } label: {
-                        Text("結束專注時段")
-                            .font(.headline)
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 12)
-                    }
-                    .buttonStyle(.bordered)
+                    sessionEndControls
                 }
                 .padding(20)
             }
@@ -99,37 +199,46 @@ struct TodayView: View {
         }
     }
 
-    private func upcomingCard(_ item: ScheduledFocusItem) -> some View {
-        GFCard {
-            VStack(alignment: .leading, spacing: 8) {
-                Text("下一個排程")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(GFTheme.forestGreen)
-                Text(item.name)
+    @ViewBuilder
+    private var sessionEndControls: some View {
+        if supervision.hasPassword, supervision.hideEndSessionButton, !endButtonRevealedForSession {
+            Button {
+                showRevealPasswordSheet = true
+            } label: {
+                Text(l10n: "schedule_show_end")
                     .font(.headline)
-                Text(upcomingSubtitle(item))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 12)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(20)
+            .buttonStyle(.bordered)
+            .tint(GFTheme.forestGreen)
+        } else {
+            Button(role: .destructive) {
+                requestEndSession()
+            } label: {
+                Text(l10n: "schedule_end_session")
+                    .font(.headline)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 12)
+            }
+            .buttonStyle(.bordered)
         }
-        .padding(.horizontal)
     }
 
-    private func upcomingSubtitle(_ item: ScheduledFocusItem) -> String {
-        let f = DateFormatter()
-        f.locale = Locale(identifier: "zh_Hant_TW")
-        f.dateStyle = .medium
-        f.timeStyle = .short
-        let dur = FocusSessionFormatting.durationLabel(minutes: item.durationMinutes)
-        return "\(f.string(from: item.fireAt)) · \(dur) · \(focusStore.blocklistName(for: item.blocklistId, store: blocklistStore))"
+    private func requestEndSession() {
+        guard supervision.hasPassword else {
+            showNeedPasswordSetupAlert = true
+            return
+        }
+        showEndPasswordSheet = true
     }
 }
 
 #Preview {
     let lists = BlocklistStore()
-    return TodayView()
+    return ScheduleView()
         .environmentObject(FocusSessionStore(blocklists: lists))
         .environmentObject(lists)
+        .environmentObject(SupervisionStore())
+        .environmentObject(RestrictionNotifyStore())
 }

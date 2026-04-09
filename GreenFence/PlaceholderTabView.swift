@@ -1,9 +1,9 @@
 import SwiftUI
 
 struct PlaceholderTabView: View {
-    let title: String
-    let systemImage: String
-    let message: String
+    var titleKey: String
+    var systemImage: String
+    var messageKey: String
 
     var body: some View {
         NavigationStack {
@@ -14,18 +14,18 @@ struct PlaceholderTabView: View {
                     Image(systemName: systemImage)
                         .font(.system(size: 48))
                         .foregroundStyle(GFTheme.sageGreen)
-                    Text(message)
+                    Text(l10n: messageKey)
                         .font(.body)
                         .multilineTextAlignment(.center)
                         .foregroundStyle(.secondary)
                         .padding(.horizontal, 32)
                 }
             }
-            .navigationTitle(title)
+            .navigationTitle(L10n.t(titleKey))
         }
     }
 }
 
 #Preview {
-    PlaceholderTabView(title: "聲音", systemImage: "music.note", message: "範例")
+    PlaceholderTabView(titleKey: "tab_sounds", systemImage: "music.note", messageKey: "placeholder_sounds_message")
 }

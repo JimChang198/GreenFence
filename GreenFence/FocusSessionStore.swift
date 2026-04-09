@@ -21,7 +21,7 @@ final class FocusSessionStore: ObservableObject {
     }
 
     func blocklistName(for id: UUID, store: BlocklistStore) -> String {
-        store.blocklist(id: id)?.name ?? "（清單已刪除）"
+        store.blocklist(id: id)?.name ?? L10n.t("blocklist_deleted")
     }
 
     /// 立即開始；若已有進行中時段會被取代。
@@ -78,12 +78,14 @@ final class FocusSessionStore: ObservableObject {
         list.sort { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
         recurringRules = list
         persist()
+        processScheduledTriggers()
     }
 
     func updateRecurring(_ rule: RecurringFocusRule) {
         guard let i = recurringRules.firstIndex(where: { $0.id == rule.id }) else { return }
         recurringRules[i] = rule
         persist()
+        processScheduledTriggers()
     }
 
     func deleteRecurring(id: UUID) {
@@ -97,6 +99,50 @@ final class FocusSessionStore: ObservableObject {
         list[i].isEnabled.toggle()
         recurringRules = list
         persist()
+        processScheduledTriggers()
+    }
+
+    /// 自今天起算 7 天內（含今天）尚未結束的排程：一次性＋重複規則展開。
+    func weekScheduleEntries(referenceNow now: Date = Date()) -> [WeekScheduleEntry] {
+        let cal = Calendar.current
+        let todayStart = cal.startOfDay(for: now)
+        guard let weekEndExclusive = cal.date(byAdding: .day, value: 7, to: todayStart) else { return [] }
+
+        var entries: [WeekScheduleEntry] = []
+
+        for item in scheduledSessions {
+            let end = item.fireAt.addingTimeInterval(TimeInterval(item.durationMinutes * 60))
+            guard item.fireAt >= todayStart, item.fireAt < weekEndExclusive, end > now else { continue }
+            entries.append(WeekScheduleEntry(
+                id: "once-\(item.id.uuidString)",
+                start: item.fireAt,
+                end: end,
+                name: item.name,
+                blocklistId: item.blocklistId,
+                source: .oneTime
+            ))
+        }
+
+        for dayOffset in 0..<7 {
+            guard let day = cal.date(byAdding: .day, value: dayOffset, to: todayStart) else { continue }
+            let weekday = cal.component(.weekday, from: day)
+            for rule in recurringRules where rule.isEnabled && rule.weekdays.contains(weekday) {
+                guard let start = cal.date(bySettingHour: rule.hour, minute: rule.minute, second: 0, of: day) else { continue }
+                let end = start.addingTimeInterval(TimeInterval(rule.durationMinutes * 60))
+                guard end > now else { continue }
+                entries.append(WeekScheduleEntry(
+                    id: "rec-\(rule.id.uuidString)-\(Int(start.timeIntervalSince1970))",
+                    start: start,
+                    end: end,
+                    name: rule.name,
+                    blocklistId: rule.blocklistId,
+                    source: .recurring
+                ))
+            }
+        }
+
+        entries.sort { $0.start < $1.start }
+        return entries
     }
 
     /// 啟動時、回到前景或計時觸發：結束已過期的專注、刪除已錯過的排程、將「現在應在進行中」的排程轉成進行中並套用封鎖。
@@ -119,6 +165,10 @@ final class FocusSessionStore: ObservableObject {
             scheduledSessions = list
             persist()
         }
+
+        guard activeSession == nil else { return }
+
+        processRecurringWindowIfNeeded(now: now)
 
         guard activeSession == nil else { return }
 
@@ -151,6 +201,54 @@ final class FocusSessionStore: ObservableObject {
             return
         }
         Task { await FocusShieldService.applyShield(for: blocklist) }
+    }
+
+    /// 若目前落在某條啟用中重複規則的時間窗內，且本時段尚未自動開過專注，則開始專注並套用封鎖。
+    private func processRecurringWindowIfNeeded(now: Date) {
+        let cal = Calendar.current
+        let weekday = cal.component(.weekday, from: now)
+
+        let sorted = recurringRules
+            .filter { $0.isEnabled && $0.weekdays.contains(weekday) }
+            .sorted { a, b in
+                if a.hour != b.hour { return a.hour < b.hour }
+                if a.minute != b.minute { return a.minute < b.minute }
+                return a.name.localizedStandardCompare(b.name) == .orderedAscending
+            }
+
+        for rule in sorted {
+            guard let start = cal.date(bySettingHour: rule.hour, minute: rule.minute, second: 0, of: now) else { continue }
+            let end = start.addingTimeInterval(TimeInterval(rule.durationMinutes * 60))
+            guard now >= start, now < end else { continue }
+
+            let firedKey = Self.recurringFiredStorageKey(ruleId: rule.id, occurrenceStart: start)
+            if UserDefaults.standard.bool(forKey: firedKey) { continue }
+
+            let session = ActiveFocusSession(
+                id: UUID(),
+                name: rule.name,
+                blocklistId: rule.blocklistId,
+                startedAt: start,
+                endsAt: end
+            )
+            activeSession = session
+            UserDefaults.standard.set(true, forKey: firedKey)
+            persist()
+            syncShieldWithActiveSession()
+            return
+        }
+    }
+
+    private static func recurringFiredStorageKey(ruleId: UUID, occurrenceStart: Date) -> String {
+        let cal = Calendar.current
+        let c = cal.dateComponents([.year, .month, .day], from: occurrenceStart)
+        let day = "\(c.year ?? 0)-\(c.month ?? 0)-\(c.day ?? 0)"
+        return "GreenFence.focus.recurringFired.\(ruleId.uuidString).\(day)"
+    }
+
+    /// 「排程」分頁 Tab 角標：有進行中專注時顯示。
+    var scheduleTabBadgeCount: Int {
+        activeSession != nil ? 1 : 0
     }
 
     private func load() {

@@ -16,14 +16,14 @@ struct BlocklistsView: View {
                         Button {
                             showCreate = true
                         } label: {
-                            Label("新增封鎖清單", systemImage: "plus.circle.fill")
+                            Label { Text(l10n: "blocklists_add") } icon: { Image(systemName: "plus.circle.fill") }
                                 .foregroundStyle(GFTheme.forestGreen)
                         }
                     }
 
                     Section {
                         if store.blocklists.isEmpty {
-                            Text("尚無清單。點上方「新增封鎖清單」建立第一組規則。")
+                            Text(l10n: "blocklists_empty")
                                 .font(.subheadline)
                                 .foregroundStyle(.secondary)
                                 .listRowBackground(Color.clear)
@@ -39,7 +39,7 @@ struct BlocklistsView: View {
                             .onDelete(perform: delete)
                         }
                     } header: {
-                        Text("我的清單")
+                        Text(l10n: "blocklists_my_lists")
                     }
 
                     Section {
@@ -47,9 +47,9 @@ struct BlocklistsView: View {
                             showScreenTimeInfo = true
                         } label: {
                             VStack(alignment: .leading, spacing: 6) {
-                                Text("關於系統級封鎖")
+                                Text(l10n: "blocklists_about_blocking")
                                     .font(.headline)
-                                Text("在 iOS 上封鎖 App 與網站需使用「螢幕使用時間」相關 API（Family Controls、Managed Settings）。請在 Xcode 為主 App 與擴充功能加入對應 Capability，並向 Apple 申請核准。")
+                                Text(l10n: "blocklists_about_blocking_body")
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
                             }
@@ -60,7 +60,7 @@ struct BlocklistsView: View {
                 }
                 .scrollContentBackground(.hidden)
             }
-            .navigationTitle("封鎖清單")
+            .navigationTitle(L10n.t("blocklists_title"))
             .navigationBarTitleDisplayMode(.large)
             .sheet(isPresented: $showCreate) {
                 CreateBlocklistView(editingBlocklist: nil)
@@ -105,23 +105,23 @@ private struct ScreenTimeInfoSheet: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
-                    Text("實作封鎖功能時，你需要：")
+                    Text(l10n: "screen_time_info_intro")
                         .font(.headline)
-                    bullet("在 Apple Developer 申請 Family Controls (Screen Time) 權限。")
-                    bullet("主 App 使用 FamilyControls、DeviceActivity；擴充使用 ManagedSettings 套用封鎖。")
-                    bullet("使用者須在系統設定中授權你的 App 管理螢幕使用時間。")
-                    Text("此專案目前提供與 Freedom 類似的介面與流程骨架；請在取得權限後把選取的 ApplicationToken、WebDomain 寫入 ManagedSettingsStore。")
+                    bullet(L10n.t("bullet_dev_family_controls"))
+                    bullet(L10n.t("bullet_app_deviceactivity"))
+                    bullet(L10n.t("bullet_user_authorize"))
+                    Text(l10n: "screen_time_info_footer")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }
                 .padding()
             }
             .background(GFTheme.background)
-            .navigationTitle("系統封鎖說明")
+            .navigationTitle(L10n.t("screen_time_info_title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("完成") { dismiss() }
+                    Button(L10n.t("common_done")) { dismiss() }
                 }
             }
         }

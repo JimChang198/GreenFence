@@ -2,6 +2,7 @@ import SwiftUI
 
 struct ContentView: View {
     @EnvironmentObject private var focusStore: FocusSessionStore
+    @EnvironmentObject private var supervision: SupervisionStore
     @Environment(\.scenePhase) private var scenePhase
 
     @State private var selectedTab = 1
@@ -10,51 +11,50 @@ struct ContentView: View {
     var body: some View {
         ZStack {
             TabView(selection: $selectedTab) {
-                TodayView()
+                ScheduleView()
                     .tabItem {
-                        Label("今日", systemImage: "sun.max.fill")
+                        Label { Text(l10n: "tab_schedule") } icon: { Image(systemName: "calendar") }
                     }
+                    .badge(focusStore.scheduleTabBadgeCount)
                     .tag(0)
 
-                SessionsView()
+                SessionsView(onManualFocusStarted: { selectedTab = 0 })
                     .tabItem {
-                        Label("專注時段", systemImage: "square.stack.fill")
+                        Label { Text(l10n: "tab_focus_sessions") } icon: { Image(systemName: "square.stack.fill") }
                     }
                     .tag(1)
 
                 BlocklistsView()
                     .tabItem {
-                        Label("封鎖清單", systemImage: "shield.fill")
+                        Label { Text(l10n: "tab_blocklists") } icon: { Image(systemName: "shield.fill") }
                     }
                     .tag(2)
 
                 PlaceholderTabView(
-                    title: "聲音",
+                    titleKey: "tab_sounds",
                     systemImage: "music.note",
-                    message: "可在此加入專注背景音（後續版本）。"
+                    messageKey: "placeholder_sounds_message"
                 )
                 .tabItem {
-                    Label("聲音", systemImage: "music.note")
+                    Label { Text(l10n: "tab_sounds") } icon: { Image(systemName: "music.note") }
                 }
                 .tag(3)
 
-                PlaceholderTabView(
-                    title: "設定",
-                    systemImage: "gearshape.fill",
-                    message: "通知、帳號與關於本 App。"
-                )
-                .tabItem {
-                    Label("設定", systemImage: "gearshape.fill")
-                }
-                .tag(4)
+                SettingsView()
+                    .tabItem {
+                        Label { Text(l10n: "tab_settings") } icon: { Image(systemName: "gearshape.fill") }
+                    }
+                    .tag(4)
             }
             .tint(GFTheme.forestGreen)
             .onAppear {
                 focusStore.processScheduledTriggers()
+                RestrictionNotifySender.flushPendingIfNeeded()
             }
             .onChange(of: scenePhase) { _, phase in
                 if phase == .active {
                     focusStore.processScheduledTriggers()
+                    RestrictionNotifySender.flushPendingIfNeeded()
                 }
             }
             .onReceive(Timer.publish(every: 15, on: .main, in: .common).autoconnect()) { _ in
@@ -78,4 +78,6 @@ struct ContentView: View {
     return ContentView()
         .environmentObject(lists)
         .environmentObject(FocusSessionStore(blocklists: lists))
+        .environmentObject(SupervisionStore())
+        .environmentObject(RestrictionNotifyStore())
 }
